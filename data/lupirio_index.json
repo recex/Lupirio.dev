@@ -1,0 +1,86 @@
+{
+  "indexed_content": {
+    "1577283670249840691": {
+      "id": "1577283670249840691",
+      "guild_id": "1577052196804104342",
+      "channel_id": "1577056304768487434",
+      "author_id": "1577033380384608318",
+      "author_tag": "lupirio.dev",
+      "title": "Ooa",
+      "description": "Ooa",
+      "category": "scripts",
+      "tags": "",
+      "url": "https://discord.com/channels/1577052196804104342/1577056304768487434/1577283670249840691",
+      "created_at": 1796124131501,
+      "views": 0,
+      "stars": 0
+    },
+    "1577285999325618329": {
+      "id": "1577285999325618329",
+      "guild_id": "1577052196804104342",
+      "channel_id": "1577056304768487434",
+      "author_id": "1577033380384608318",
+      "author_tag": "lupirio.dev",
+      "title": "loadstring(game:HttpGet(\"https://github.com/RectangularObject/UniversalHBE/releases/latest",
+      "description": "loadstring(game:HttpGet(\"https://github.com/RectangularObject/UniversalHBE/releases/latest/download/main.lua\", true))()",
+      "category": "scripts",
+      "tags": "",
+      "url": "https://discord.com/channels/1577052196804104342/1577056304768487434/1577285999325618329",
+      "created_at": 1796124686796,
+      "views": 1,
+      "stars": 1
+    },
+    "LPMX59VCXB": {
+      "id": "LPMX59VCXB",
+      "title": "SENTINELA script",
+      "description": "Deteta ficheiros novos, modificados, apagados e mudanças de permissões.",
+      "category": "scripts",
+      "tags": [
+        "script"
+      ],
+      "code": "#!/usr/bin/env python3\n\"\"\"\nSENTINELA - Monitor de Integridade de Ficheiros (FIM)\nDeteta ficheiros novos, modificados, apagados e mudanças de permissões.\nSó usa a biblioteca padrão (funciona no Termux).\n\nUso:\n  python sentinela.py init  /caminho/a/vigiar\n  python sentinela.py check /caminho/a/vigiar\n  python sentinela.py check /caminho/a/vigiar --watch 30\n  python sentinela.py check /caminho/a/vigiar --webhook https://discord.com/api/webhooks/...\n\"\"\"\nimport argparse\nimport hashlib\nimport json\nimport os\nimport stat\nimport sys\nimport time\nimport urllib.request\nfrom datetime import datetime\n\nBASELINE = \".sentinela_baseline.json\"\nIGNORAR = {\".git\", \"__pycache__\", \"node_modules\", BASELINE}\n\n\ndef hash_ficheiro(caminho, bloco=1024 * 1024):\n    h = hashlib.sha256()\n    try:\n        with open(caminho, \"rb\") as f:\n            while chunk := f.read(bloco):\n                h.update(chunk)\n        return h.hexdigest()\n    except (PermissionError, FileNotFoundError, OSError):\n        return None\n\n\ndef varrer(raiz):\n    estado = {}\n    for pasta, dirs, ficheiros in os.walk(raiz):\n        dirs[:] = [d for d in dirs if d not in IGNORAR]\n        for nome in ficheiros:\n            if nome in IGNORAR:\n                continue\n            caminho = os.path.join(pasta, nome)\n            if os.path.islink(caminho):\n                continue\n            try:\n                st = os.stat(caminho)\n            except OSError:\n                continue\n            estado[os.path.relpath(caminho, raiz)] = {\n                \"sha256\": hash_ficheiro(caminho),\n                \"tamanho\": st.st_size,\n                \"modo\": stat.filemode(st.st_mode),\n            }\n    return estado\n\n\ndef carregar(raiz):\n    caminho = os.path.join(raiz, BASELINE)\n    if not os.path.exists(caminho):\n        sys.exit(\"[!] Sem baseline. Corre primeiro: sentinela.py init \" + raiz)\n    with open(caminho, encoding=\"utf-8\") as f:\n        return json.load(f)\n\n\ndef guardar(raiz, estado):\n    with open(os.path.join(raiz, BASELINE), \"w\", encoding=\"utf-8\") as f:\n        json.dump(estado, f, indent=2)\n\n\ndef comparar(antigo, novo):\n    novos = sorted(set(novo) - set(antigo))\n    apagados = sorted(set(antigo) - set(novo))\n    modificados, permissoes = [], []\n    for c in set(antigo) & set(novo):\n        if antigo[c][\"sha256\"] != novo[c][\"sha256\"]:\n            modificados.append(c)\n        elif antigo[c][\"modo\"] != novo[c][\"modo\"]:\n            permissoes.append(f\"{c} ({antigo[c]['modo']} -> {novo[c]['modo']})\")\n    return novos, apagados, sorted(modificados), sorted(permissoes)\n\n\ndef alertar_webhook(url, texto):\n    corpo = json.dumps({\"content\": texto[:1900]}).encode()\n    req = urllib.request.Request(\n        url, corpo, {\"Content-Type\": \"application/json\", \"User-Agent\": \"Sentinela/1.0\"}\n    )\n    try:\n        urllib.request.urlopen(req, timeout=10)\n    except Exception as e:\n        print(f\"[!] Falha no webhook: {e}\")\n\n\ndef verificar(raiz, webhook=None):\n    novos, apagados, modif, perms = comparar(carregar(raiz), varrer(raiz))\n    agora = datetime.now().strftime(\"%H:%M:%S\")\n    if not (novos or apagados or modif or perms):\n        print(f\"[{agora}] ✅ Tudo íntegro.\")\n        return False\n    linhas = [f\"🚨 ALTERAÇÕES DETETADAS em {raiz} [{agora}]\"]\n    for titulo, lista in (\n        (\"➕ Novos\", novos),\n        (\"✏️ Modificados\", modif),\n        (\"🗑️ Apagados\", apagados),\n        (\"🔐 Permissões\", perms),\n    ):\n        if lista:\n            linhas.append(f\"\\n{titulo} ({len(lista)}):\")\n            linhas += [f\"  - {x}\" for x in lista[:25]]\n    relatorio = \"\\n\".join(linhas)\n    print(relatorio)\n    if webhook:\n        alertar_webhook(webhook, relatorio)\n    return True\n\n\ndef main():\n    p = argparse.ArgumentParser(description=\"Sentinela - monitor de integridade\")\n    p.add_argument(\"acao\", choices=[\"init\", \"check\", \"update\"])\n    p.add_argument(\"pasta\")\n    p.add_argument(\"--watch\", type=int, metavar=\"SEG\", help=\"repetir a cada N segundos\")\n    p.add_argument(\"--webhook\", help=\"URL de webhook Discord para alertas\")\n    a = p.parse_args()\n\n    raiz = os.path.abspath(a.pasta)\n    if not os.path.isdir(raiz):\n        sys.exit(\"[!] Pasta inválida.\")\n\n    if a.acao in (\"init\", \"update\"):\n        estado = varrer(raiz)\n        guardar(raiz, estado)\n        print(f\"[+] Baseline guardada: {len(estado)} ficheiros.\")\n        return\n\n    try:\n        while True:\n            verificar(raiz, a.webhook)\n            if not a.watch:\n                break\n            time.sleep(a.watch)\n    except KeyboardInterrupt:\n        print(\"\\n[!] Parado.\")\n\n\nif __name__ == \"__main__\":\n    main()\n\n",
+      "author_id": "1322285991805059112",
+      "author_tag": "nukespremiun",
+      "views": 1,
+      "downloads": 0,
+      "created_at": "2026-12-01T22:32:17.712Z"
+    },
+    "1577456468523753482": {
+      "id": "1577456468523753482",
+      "guild_id": "1577052196804104342",
+      "channel_id": "1577056304768487434",
+      "author_id": "1577033380384608318",
+      "author_tag": "lupirio.dev",
+      "author_avatar": "https://cdn.discordapp.com/avatars/1577033380384608318/03698eb37b5503259b48100e1d8915b2.png?size=128",
+      "title": "-- Don't forget to join our discord, enjoy.",
+      "description": "loadstring(game:HttpGet(\"https://www.luxyhub.space/api/loader/luxyhub\"))()",
+      "docs": "-- Don't forget to join our discord, enjoy.\n\nloadstring(game:HttpGet(\"https://www.luxyhub.space/api/loader/luxyhub\"))()",
+      "code": "",
+      "lang": "API",
+      "filename": "don-t-forget-to-join-our-discord-enjoy.txt",
+      "attachments": [],
+      "category": "scripts",
+      "tags": "api",
+      "url": "https://discord.com/channels/1577052196804104342/1577056304768487434/1577456468523753482",
+      "created_at": 1796165329820,
+      "views": 0,
+      "stars": 0
+    }
+  },
+  "guild_config": {
+    "1577052196804104342": {
+      "guild_id": "1577052196804104342",
+      "channel_scripts": "1577056304768487434",
+      "channel_ferramentas": null,
+      "channel_tutoriais": null,
+      "channel_projetos": null,
+      "approval_mode": "reaction",
+      "approval_role_id": "1577068056947990611",
+      "approval_emoji": "✅",
+      "total_searches": 6
+    }
+  },
+  "user_stars": {
+    "1577033380384608318_1577285999325618329": true
+  }
+}

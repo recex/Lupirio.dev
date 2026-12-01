@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#000000">
+    <title>Lupirio.dev — 刀 Ecossistema Técnico, Search & Studio</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=JetBrains+Mono:wght@400;700&family=Noto+Serif+JP:wght@700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css?v=20">
+</head>
+<body>
+
+    <!-- CANVAS DO CORTE DIMENSIONAL DA KATANA -->
+    <canvas id="katana-slash-canvas"></canvas>
+
+    <!-- ASSINATURA VERTICAL JAPONESA FIXA -->
+    <div class="jp-side-rail">武士道・技術・開発 // LUPIRIO.DEV</div>
+
+    <!-- BARRA SUPERIOR COM AS 9 ABAS -->
+    <header class="topbar">
+        <div class="topbar-head">
+            <a href="#inicio" class="brand" data-tab="inicio">
+                <span class="brand-seal">刀</span>
+                <div>
+                    <span class="brand-name">LUPIRIO.DEV</span>
+                    <span class="brand-sub">SHINOBI TECH DIVISION // 弐千弐拾伍</span>
+                </div>
+            </a>
+            <a href="https://discord.gg/lupirio" target="_blank" class="btn" style="padding:7px 11px;font-size:0.68rem;">DISCORD [↗]</a>
+        </div>
+        <nav class="top-tabs">
+            <button type="button" class="tab-btn active" data-tab="inicio">00 // INÍCIO</button>
+            <button type="button" class="tab-btn" data-tab="projeto">01 // PROJETO</button>
+            <button type="button" class="tab-btn" data-tab="tempo-real">02 // TEMPO REAL</button>
+            <button type="button" class="tab-btn" data-tab="search">03 // SEARCH [検]</button>
+            <button type="button" class="tab-btn" data-tab="studio">04 // STUDIO [鍛]</button>
+            <button type="button" class="tab-btn" data-tab="guias">05 // GUIAS & BOTS</button>
+            <button type="button" class="tab-btn" data-tab="api">06 // API v1</button>
+            <button type="button" class="tab-btn" data-tab="conta">07 // <span id="top-acc-lbl">CONTA [侍]</span></button>
+            <button type="button" class="tab-btn" data-tab="discord">08 // DISCORD</button>
+        </nav>
+    </header>
+
+    <main class="container">
+        <!-- ABA 00: INÍCIO -->
+        <section id="tab-inicio" class="tab-pane active">
+            <span class="jp-watermark">侍</span>
+            <div class="hero-kicker">
+                <span class="status-dot"></span>
+                <span>SISTEMA OPERACIONAL FORJADO EM PRETO & BRANCO</span>
+            </div>
+            <h1 class="hero-title">LUPIRIO<br><span class="stroke">.DEV // 刀</span></h1>
+            <p class="desc">Infraestrutura oficial de desenvolvimento, engenharia de bots, Lupirio Studio (editor Acode mobile) e indexação técnica em tempo real sincronizada com o servidor Discord <strong>Lupirio.dev</strong>.</p>
+
+            <!-- PALCO DA KATANA 3D DETALHADA -->
+            <div class="katana-box">
+                <span class="katana-tag">KATANA 3D // ARRASTE PARA GIRAR</span>
+                <span class="katana-jp">名刀・ルピリオ</span>
+                <div id="katana-3d-stage"></div>
+            </div>
+
+            <div class="btn-row">
+                <button type="button" class="btn btn-primary" data-tab="search">ABRIR LUPIRIO SEARCH [検索]</button>
+                <button type="button" class="btn" data-tab="studio">LUPIRIO STUDIO [鍛冶場]</button>
+                <button type="button" class="btn" data-tab="conta">CONTA & CRACHÁ [侍]</button>
+                <button type="button" class="btn" data-tab="projeto">ARQUITETURA [構造]</button>
+            </div>
+
+            <!-- TELEMETRIA -->
+            <div class="stats-grid">
+                <div class="stat-box"><span class="stat-lbl">SCRIPTS INDEXADOS</span><span class="stat-num" id="st-scripts">0</span></div>
+                <div class="stat-box"><span class="stat-lbl">MEMBROS DISCORD</span><span class="stat-num" id="st-members">--</span></div>
+                <div class="stat-box"><span class="stat-lbl">ONLINE AGORA</span><span class="stat-num" id="st-online">--</span></div>
+                <div class="stat-box"><span class="stat-lbl">LATÊNCIA API</span><span class="stat-num" id="st-ping">1ms</span></div>
+            </div>
+
+            <!-- HUB DE NAVEGAÇÃO POR ABAS (ESTILO ORIGINAL) -->
+            <div class="grid-2">
+                <div class="hub-card" data-tab="search">
+                    <span class="badge">ABA 03 // 検索</span>
+                    <h3 class="card-title">LUPIRIO SEARCH</h3>
+                    <p class="desc" style="margin:0;">Pesquisar, favoritar e baixar scripts indexados pelo bot em tempo real.</p>
+                </div>
+                <div class="hub-card" data-tab="studio">
+                    <span class="badge">ABA 04 // 鍛冶場</span>
+                    <h3 class="card-title">LUPIRIO STUDIO (ACODE)</h3>
+                    <p class="desc" style="margin:0;">IDE de código mobile com múltiplas abas, barra de símbolos e publicação direta.</p>
+                </div>
+                <div class="hub-card" data-tab="conta">
+                    <span class="badge">ABA 07 // 侍</span>
+                    <h3 class="card-title">CONTA SHINOBI & CRACHÁ PNG</h3>
+                    <p class="desc" style="margin:0;">Login individual 2FA via DM do Discord, Favoritos e Cartão de Identidade.</p>
+                </div>
+                <div class="hub-card" data-tab="projeto">
+                    <span class="badge">ABA 01 // 構造</span>
+                    <h3 class="card-title">ARQUITETURA & 9 SETORES</h3>
+                    <p class="desc" style="margin:0;">Conheça toda a estrutura operacional do ecossistema Lupirio.dev.</p>
+                </div>
+                <div class="hub-card" data-tab="guias">
+                    <span class="badge">ABA 05 // 指南</span>
+                    <h3 class="card-title">GUIAS, TUTORIAIS & BOTS</h3>
+                    <p class="desc" style="margin:0;">Documentação oficial de comandos slash e indexação automática.</p>
+                </div>
+                <div class="hub-card" data-tab="api">
+                    <span class="badge">ABA 06 // 通信</span>
+                    <h3 class="card-title">CONSOLE API REST v1</h3>
+                    <p class="desc" style="margin:0;">Terminal interativo para testar as rotas JSON ao vivo.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ABA 01: PROJETO (9 SETORES) -->
+        <section id="tab-projeto" class="tab-pane">
+            <span class="jp-watermark">道</span>
+            <div class="sec-head">
+                <div><span class="sec-tag">01 // ARQUITETURA DA COMUNIDADE</span><h2 class="sec-title">OS 9 SETORES LUPIRIO.DEV</h2></div>
+                <span class="sec-jp">九部門</span>
+            </div>
+            <div class="grid-3">
+                <div class="card"><div class="card-top"><span class="badge">SETOR 01</span><span>MOD // 規律</span></div><h3 class="card-title">MODERAÇÃO</h3><p class="desc" style="margin:0;">Blindagem anti-raid, auditoria de logs e proteção da comunidade.</p></div>
+                <div class="card"><div class="card-top"><span class="badge">SETOR 02</span><span>DEV // 開発</span></div><h3 class="card-title">DESENVOLVIMENTO</h3><p class="desc" style="margin:0;">Engenharia Node.js, Python, Rust, Lua e revisão colaborativa.</p></div>
+                <div class="card"><div class="card-top"><span class="badge">SETOR 03</span><span>COM // 仲間</span></div><h3 class="card-title">COMUNIDADE</h3><p class="desc" style="margin:0;">Networking entre programadores, desafios técnicos e eventos.</p></div>
+                <div class="card"><div class="card-top"><span class="badge">SETOR 04</span><span>BOT // 機械</span></div><h3 class="card-title">BOTS OFICIAIS</h3><p class="desc" style="margin:0;">Indexação em tempo real, verificação 2FA por DM e automação.</p></div>
+                <div class="card"><div class="card-top"><span class="badge">SETOR 05</span><span>SUP // 支援</span></div><h3 class="card-title">TICKETS</h3><p class="desc" style="margin:0;">Atendimento privado automatizado para suporte e parcerias.</p></div>
+                <div class="card"><div class="card-top"><span class="badge">SETOR 06</span><span>IDX // 検索</span></div><h3 class="card-title">SEARCH</h3><p class="desc" style="margin:0;">Motor de busca conectado em tempo real ao banco de dados do bot.</p></div>
+                <div class="card"><div class="card-top"><span class="badge">SETOR 07</span><span>REC // 採用</span></div><h3 class="card-title">APPLY</h3><p class="desc" style="margin:0;">Recrutamento técnico para desenvolvedores e moderadores.</p></div>
+                <div class="card"><div class="card-top"><span class="badge">SETOR 08</span><span>SEC // 認証</span></div><h3 class="card-title">VERIFY</h3><p class="desc" style="margin:0;">Portão criptográfico de verificação contra contas automatizadas.</p></div>
+                <div class="card"><div class="card-top"><span class="badge">SETOR 09</span><span>REP // 報告</span></div><h3 class="card-title">REPORT</h3><p class="desc" style="margin:0;">Canal estruturado para relato de bugs e vulnerabilidades.</p></div>
+            </div>
+        </section>
+
+        <!-- ABA 02: TEMPO REAL -->
+        <section id="tab-tempo-real" class="tab-pane">
+            <span class="jp-watermark">現</span>
+            <div class="sec-head">
+                <div><span class="sec-tag">02 // MONITORAMENTO DO BOT EM TEMPO REAL</span><h2 class="sec-title">TELEMETRIA & ATIVIDADE AO VIVO</h2></div>
+                <button type="button" class="btn btn-primary" id="btn-force-sync">SINCRONIZAR AGORA [↻]</button>
+            </div>
+            <div class="stats-grid">
+                <div class="stat-box"><span class="stat-lbl">STATUS DO BOT</span><span class="stat-num" id="rt-bot-status">ONLINE</span></div>
+                <div class="stat-box"><span class="stat-lbl">MEMBROS / ONLINE</span><span class="stat-num" id="rt-members">-- / --</span></div>
+                <div class="stat-box"><span class="stat-lbl">SCRIPTS NO BANCO</span><span class="stat-num" id="rt-total">0</span></div>
+                <div class="stat-box"><span class="stat-lbl">ÚLTIMO SYNC</span><span class="stat-num" id="rt-last-sync">--:--:--</span></div>
+            </div>
+            <div class="card" style="margin-bottom:16px;">
+                <div class="card-top"><span class="badge">TERMINAL // LIVE LOG</span><span id="rt-guild-lbl">SERVIDOR CONECTADO</span></div>
+                <pre id="rt-live-log" class="code-pre" style="max-height:150px;margin-bottom:0;">// Iniciando monitoramento em tempo real do banco lupirio_index.json...</pre>
+            </div>
+            <div class="sec-head"><h3 class="sec-title">ÚLTIMAS ENTRADAS DO DISCORD</h3><span class="sec-jp">リアルタイム</span></div>
+            <div id="realtime-feed-grid" class="grid-2"></div>
+        </section>
+
+        <!-- ABA 03: LUPIRIO SEARCH -->
+        <section id="tab-search" class="tab-pane">
+            <span class="jp-watermark">検</span>
+            <div class="sec-head">
+                <div><span class="sec-tag">03 // ENGINE DE INDEXAÇÃO SINCRONIZADA</span><h2 class="sec-title">LUPIRIO SEARCH</h2></div>
+                <span class="sec-jp" id="search-count">0 REGISTROS</span>
+            </div>
+            <div class="search-shell">
+                <div class="search-bar">
+                    <span class="search-prefix">SEARCH // 刀</span>
+                    <input type="text" id="search-input" class="input" style="flex:1;margin:0;" placeholder="Buscar por título, linguagem, #tag ou @autor...">
+                </div>
+                <div class="chip-bar">
+                    <button type="button" class="chip active" data-cat="all">TODOS</button>
+                    <button type="button" class="chip" data-cat="favs">★ FAVORITOS</button>
+                    <button type="button" class="chip" data-cat="scripts">SCRIPTS</button>
+                    <button type="button" class="chip" data-cat="ferramentas">FERRAMENTAS</button>
+                    <button type="button" class="chip" data-cat="tutoriais">TUTORIAIS</button>
+                    <button type="button" class="chip" data-cat="projetos">PROJETOS</button>
+                </div>
+            </div>
+            <div id="search-grid" class="grid-2"></div>
+        </section>
+
+        <!-- ABA 04: LUPIRIO STUDIO (ACODE / VS CODE MOBILE) -->
+        <section id="tab-studio" class="tab-pane">
+            <span class="jp-watermark">鍛</span>
+            <div class="sec-head">
+                <div><span class="sec-tag">04 // IDE MOBILE ESTILO ACODE & VS CODE</span><h2 class="sec-title">LUPIRIO STUDIO [鍛冶場]</h2></div>
+                <span class="sec-jp">コード編集</span>
+            </div>
+            <div class="studio-box">
+                <div id="studio-tabs" class="studio-tabs"></div>
+                <div class="studio-tools">
+                    <button type="button" id="st-btn-copy" class="btn btn-primary" style="padding:6px 10px;">COPIAR [📋]</button>
+                    <button type="button" id="st-btn-paste" class="btn" style="padding:6px 10px;">COLAR [📥]</button>
+                    <button type="button" id="st-btn-new" class="btn" style="padding:6px 10px;">+ ARQUIVO</button>
+                    <button type="button" id="st-btn-dl" class="btn" style="padding:6px 10px;">BAIXAR [↓]</button>
+                    <button type="button" id="st-btn-clear" class="btn" style="padding:6px 10px;">LIMPAR [X]</button>
+                </div>
+                <div class="studio-editor-wrap">
+                    <div id="st-lines" class="line-nums">1</div>
+                    <textarea id="st-editor" class="code-area" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+                </div>
+                <div class="acode-bar">
+                    <button type="button" class="key-btn" data-key="  ">TAB</button>
+                    <button type="button" class="key-btn" data-key="{">{</button>
+                    <button type="button" class="key-btn" data-key="}">}</button>
+                    <button type="button" class="key-btn" data-key="(">(</button>
+                    <button type="button" class="key-btn" data-key=")">)</button>
+                    <button type="button" class="key-btn" data-key="[">[</button>
+                    <button type="button" class="key-btn" data-key="]">]</button>
+                    <button type="button" class="key-btn" data-key="=">=</button>
+                    <button type="button" class="key-btn" data-key="=>">=&gt;</button>
+                    <button type="button" class="key-btn" data-key=";">;</button>
+                    <button type="button" class="key-btn" data-key="&quot;">"</button>
+                    <button type="button" class="key-btn" data-key="'">'</button>
+                    <button type="button" class="key-btn" data-key="/">/</button>
+                </div>
+                <div style="padding:14px;">
+                    <span class="sec-tag">PUBLICAR DIRETO NO LUPIRIO SEARCH & DISCORD</span>
+                    <input type="text" id="st-pub-title" class="input" style="margin-top:8px;" placeholder="Título do seu script...">
+                    <input type="text" id="st-pub-desc" class="input" placeholder="Descrição técnica e instruções...">
+                    <button type="button" id="st-btn-pub" class="btn btn-primary" style="width:100%;">PUBLICAR SCRIPT AGORA [送信]</button>
+                    <p id="st-pub-msg" class="desc" style="margin-top:8px;margin-bottom:0;"></p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ABA 05: GUIAS & BOTS -->
+        <section id="tab-guias" class="tab-pane">
+            <span class="jp-watermark">書</span>
+            <div class="sec-head">
+                <div><span class="sec-tag">05 // BASE DE CONHECIMENTO</span><h2 class="sec-title">GUIAS, TUTORIAIS & BOTS</h2></div>
+                <span class="sec-jp">技術文書</span>
+            </div>
+            <div class="grid-3">
+                <div class="card"><div class="card-top"><span class="badge">GUIA 01</span><span>INDEXAÇÃO</span></div><h3 class="card-title">COMO PUBLICAR SCRIPTS</h3><p class="desc" style="margin:0;">Poste nos canais monitorados do Discord ou use o <strong>Lupirio Studio [鍛]</strong> aqui no site.</p></div>
+                <div class="card"><div class="card-top"><span class="badge">GUIA 02</span><span>SLASH COMMANDS</span></div><h3 class="card-title">BUSCA NO DISCORD</h3><p class="desc" style="margin:0;">Use <code>/buscar</code> ou <code>!search</code> no servidor para abrir cartões interativos.</p></div>
+                <div class="card"><div class="card-top"><span class="badge">GUIA 03</span><span>SEGURANÇA 2FA</span></div><h3 class="card-title">CONTA VERIFICADA</h3><p class="desc" style="margin:0;">Conecte sua conta na aba <strong>CONTA [侍]</strong> usando o código de 6 dígitos enviado na sua DM.</p></div>
+            </div>
+        </section>
+
+        <!-- ABA 06: API v1 -->
+        <section id="tab-api" class="tab-pane">
+            <span class="jp-watermark">網</span>
+            <div class="sec-head">
+                <div><span class="sec-tag">06 // TERMINAL DE DADOS</span><h2 class="sec-title">API PÚBLICA REST v1</h2></div>
+                <span class="sec-jp">通信仕様</span>
+            </div>
+            <div class="btn-row">
+                <button type="button" class="btn btn-primary api-btn" data-ep="/api/v1/status">TESTAR GET /api/v1/status</button>
+                <button type="button" class="btn api-btn" data-ep="/api/v1/scripts">TESTAR GET /api/v1/scripts</button>
+                <button type="button" class="btn api-btn" data-ep="/api/v1/stats">TESTAR GET /api/v1/stats</button>
+            </div>
+            <pre id="api-out" class="code-pre">// Toque em um endpoint acima para inspecionar o JSON real do servidor.</pre>
+        </section>
+
+        <!-- ABA 07: CONTA SHINOBI & CRACHÁ PNG -->
+        <section id="tab-conta" class="tab-pane">
+            <span class="jp-watermark">侍</span>
+            <div class="sec-head">
+                <div><span class="sec-tag">07 // AUTENTICAÇÃO INDIVIDUAL 2FA VIA DISCORD</span><h2 class="sec-title">CONTA SHINOBI & CRACHÁ</h2></div>
+                <span class="sec-jp">個人認証</span>
+            </div>
+
+            <div id="acc-logged-out" class="card">
+                <span class="badge">VERIFICAÇÃO POR DM DO BOT OFICIAL</span>
+                <h3 class="card-title">CONECTAR CONTA DO DISCORD</h3>
+                <p class="desc">Para impedir que qualquer pessoa entre na conta de outro membro, o Bot Oficial envia um código de 6 dígitos na sua DM do Discord.</p>
+                <div id="otp-step-1">
+                    <input type="text" id="otp-user-input" class="input" placeholder="Seu @username ou ID numérico do Discord">
+                    <button type="button" id="otp-send-btn" class="btn btn-primary" style="width:100%;">ENVIAR CÓDIGO NA MINHA DM [認証]</button>
+                </div>
+                <div id="otp-step-2" style="display:none;margin-top:10px;">
+                    <input type="text" id="otp-code-input" class="input" maxlength="6" placeholder="Digite o código de 6 dígitos recebido na DM" inputmode="numeric">
+                    <div class="btn-row" style="margin-bottom:0;">
+                        <button type="button" id="otp-verify-btn" class="btn btn-primary" style="flex:2;">CONFIRMAR E ENTRAR [✓]</button>
+                        <button type="button" id="otp-back-btn" class="btn" style="flex:1;">VOLTAR</button>
+                    </div>
+                </div>
+                <p id="otp-msg" class="desc" style="margin-top:10px;margin-bottom:0;"></p>
+            </div>
+
+            <div id="acc-logged-in" style="display:none;">
+                <div class="card" style="margin-bottom:14px;">
+                    <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
+                        <img id="acc-avatar" src="" alt="Avatar" style="width:72px;height:72px;border:2px solid #fff;">
+                        <div style="flex:1;">
+                            <span class="badge">SHINOBI // VERIFICADO 2FA</span>
+                            <h3 id="acc-name" class="card-title" style="margin-top:6px;">Membro</h3>
+                            <p id="acc-handle" class="desc" style="margin-bottom:0;">@user</p>
+                        </div>
+                        <button type="button" id="acc-logout-btn" class="btn">ENCERRAR SESSÃO [X]</button>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <span class="sec-tag">『紋章』 CARTÃO OFICIAL DE IDENTIDADE</span>
+                    <h3 class="card-title">CRACHÁ SHINOBI LUPIRIO.DEV (PNG)</h3>
+                    <canvas id="badge-canvas" width="760" height="400" style="width:100%;max-width:620px;border:2px solid #fff;margin:10px 0;background:#000;"></canvas>
+                    <div class="btn-row" style="margin-bottom:0;">
+                        <button type="button" id="badge-dl-btn" class="btn btn-primary">BAIXAR CRACHÁ EM PNG [↓]</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ABA 08: DISCORD -->
+        <section id="tab-discord" class="tab-pane">
+            <span class="jp-watermark">絆</span>
+            <div class="card" style="padding:26px 18px;">
+                <span class="sec-tag">08 // COMUNIDADE OFICIAL</span>
+                <h2 class="sec-title" style="margin:8px 0 12px;">JUNTE-SE AO SERVIDOR LUPIRIO.DEV</h2>
+                <p class="desc">Acesse os canais de desenvolvimento, publique scripts diretamente pelo bot ou pelo Lupirio Studio e interaja com a comunidade técnica.</p>
+                <div class="btn-row" style="margin-bottom:0;">
+                    <a href="https://discord.gg/lupirio" target="_blank" class="btn btn-primary">ENTRAR NO DISCORD.GG/LUPIRIO [↗]</a>
+                    <button type="button" class="btn" data-tab="studio">ABRIR LUPIRIO STUDIO [鍛]</button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- MODAL DE SCRIPT -->
+    <div id="script-modal" class="modal-overlay">
+        <div class="modal-box">
+            <div class="card-top" style="margin-bottom:10px;">
+                <span id="md-cat" class="badge">SCRIPT</span>
+                <button type="button" id="md-close" class="btn" style="padding:5px 10px;">FECHAR [X]</button>
+            </div>
+            <h3 id="md-title" class="card-title">Título</h3>
+            <p id="md-author" class="desc" style="margin-bottom:6px;">@autor</p>
+            <pre id="md-code" class="code-pre"></pre>
+            <div class="btn-row" style="margin-bottom:0;">
+                <button type="button" id="md-copy" class="btn btn-primary">COPIAR CÓDIGO [📋]</button>
+                <button type="button" id="md-studio" class="btn">EDITAR NO STUDIO [鍛]</button>
+                <button type="button" id="md-fav" class="btn">★ FAVORITAR</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- DOCK INFERIOR MOBILE -->
+    <nav class="bottom-dock">
+        <button type="button" class="dock-item active" data-tab="inicio"><span>刀</span><span>INÍCIO</span></button>
+        <button type="button" class="dock-item" data-tab="search"><span>検</span><span>SEARCH</span></button>
+        <button type="button" class="dock-item" data-tab="studio"><span>鍛</span><span>STUDIO</span></button>
+        <button type="button" class="dock-item" data-tab="conta"><span>侍</span><span>CONTA</span></button>
+        <button type="button" class="dock-item" data-tab="guias"><span>書</span><span>GUIAS</span></button>
+    </nav>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="js/main.js?v=30"></script>
+</body>
+</html>

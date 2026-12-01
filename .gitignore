@@ -1,0 +1,5 @@
+node_modules/
+server.log
+nohup.out
+.env
+data/users.json
