@@ -262,21 +262,29 @@
         };
 
         document.getElementById('otp-send-btn').onclick = async () => {
-            const m = document.getElementById('otp-msg'); m.textContent = 'Enviando código na sua DM do Discord...';
-            const r = await fetch('/api/v1/auth/request-otp', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ identifier: document.getElementById('otp-user-input').value }) });
-            const d = await r.json();
-            if (!r.ok) return m.textContent = d.error;
-            challengeId = d.challengeId;
+            const m = document.getElementById('otp-msg');
+            const val = document.getElementById('otp-user-input').value.trim();
+            if (!val) { m.textContent = 'Digite seu @username ou ID do Discord.'; return; }
+            m.textContent = 'Enviando código na sua DM do Discord...';
+            const d = await window.callAuth('/api/v1/auth/request-otp', { identifier: val, query: val });
+            if (!d || !d.ok) { m.textContent = '✗ ' + ((d && d.error) || 'Erro ao enviar DM.'); return; }
+            challengeId = d.challengeId || d.userId;
             document.getElementById('otp-step-1').style.display = 'none';
             document.getElementById('otp-step-2').style.display = 'block';
-            m.textContent = `Código enviado para @${d.targetUser.username}! Olhe sua DM.`;
+            m.textContent = '✓ Código enviado para @' + (d.username || (d.targetUser && d.targetUser.username)) + '! Olhe sua DM.';
         };
         document.getElementById('otp-verify-btn').onclick = async () => {
             const m = document.getElementById('otp-msg');
-            const r = await fetch('/api/v1/auth/verify-otp', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ challengeId, code: document.getElementById('otp-code-input').value }) });
-            const d = await r.json();
-            if (!r.ok) return m.textContent = d.error;
-            token = d.sessionToken; user = d.user; localStorage.setItem('lup_tok', token); updateAuthUI();
+            const code = document.getElementById('otp-code-input').value.trim();
+            if (!code) { m.textContent = 'Digite o código de 6 dígitos.'; return; }
+            m.textContent = 'Verificando código...';
+            const d = await window.callAuth('/api/v1/auth/verify-otp', { challengeId, userId: challengeId, code });
+            if (!d || !d.ok) { m.textContent = '✗ ' + ((d && d.error) || 'Código inválido.'); return; }
+            token = d.sessionToken || 'tok';
+            user = d.user || d.profile;
+            localStorage.setItem('lup_tok', token);
+            updateAuthUI();
+            m.textContent = '';
         };
         document.getElementById('otp-back-btn').onclick = () => { document.getElementById('otp-step-1').style.display = 'block'; document.getElementById('otp-step-2').style.display = 'none'; };
         document.getElementById('acc-logout-btn').onclick = () => { user = null; token = ''; localStorage.removeItem('lup_tok'); updateAuthUI(); };

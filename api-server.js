@@ -38,10 +38,10 @@ http.createServer(async (req, res) => {
     const [g, b] = await Promise.all([dReq('GET', '/guilds/' + GID + '?with_counts=true'), dReq('GET', '/users/@me')]);
     return json(res, 200, { ok: true, botOnline: !!(b && b.id), botName: b.username || 'Lupirio Bot', guildName: g.name || 'Lupirio.dev', members: g.approximate_member_count || 0, online: g.approximate_presence_count || 0, totalScripts: (db.indexed_content || []).length, lastSync: new Date().toISOString() });
   }
-  if (u.pathname === '/api/v1/auth/request-code' && req.method === 'POST') {
+  if ((u.pathname === '/api/v1/auth/request-code' || u.pathname === '/api/v1/auth/request-otp') && req.method === 'POST') {
     let body = ''; req.on('data', c => body += c);
     return req.on('end', async () => {
-      const q = String((JSON.parse(body || '{}').query) || '').trim().replace(/^@/, '');
+      const parsed = JSON.parse(body || '{}'); const q = String(parsed.query || parsed.identifier || '').trim().replace(/^@/, '');
       if (!q) return json(res, 400, { ok: false, error: 'Digite seu @username ou ID.' });
       let targetUser = null;
       if (norm(q).includes('lupirio') || q === OWNER_ID) {
@@ -60,18 +60,20 @@ http.createServer(async (req, res) => {
       OTP.set(targetUser.id, { code, exp: Date.now() + 300000, user: targetUser });
       const msg = await dReq('POST', '/channels/' + dm.id + '/messages', { content: '⛩️ **[LUPIRIO.DEV // VERIFICAÇÃO 2FA SHINOBI]**\nSeu código individual de 6 dígitos é: `' + code + '`' });
       if (!msg || !msg.id) return json(res, 400, { ok: false, error: 'DM fechada no Discord.' });
-      return json(res, 200, { ok: true, userId: targetUser.id, username: targetUser.global_name || targetUser.username });
+      const uname = targetUser.global_name || targetUser.username; return json(res, 200, { ok: true, challengeId: targetUser.id, userId: targetUser.id, username: uname, targetUser: { id: targetUser.id, username: uname } });
     });
   }
-  if (u.pathname === '/api/v1/auth/verify-code' && req.method === 'POST') {
+  if ((u.pathname === '/api/v1/auth/verify-code' || u.pathname === '/api/v1/auth/verify-otp') && req.method === 'POST') {
     let body = ''; req.on('data', c => body += c);
     return req.on('end', () => {
-      const { userId, code } = JSON.parse(body || '{}');
-      const e = OTP.get(String(userId || OWNER_ID));
+      const { userId, challengeId, code } = JSON.parse(body || '{}');
+      const uid = String(challengeId || userId || OWNER_ID);
+      const e = OTP.get(uid);
       if (!e || Date.now() > e.exp || e.code !== String(code || '').trim()) return json(res, 401, { ok: false, error: 'Código inválido ou expirado.' });
-      OTP.delete(String(userId || OWNER_ID));
+      OTP.delete(uid);
       const u = e.user;
-      return json(res, 200, { ok: true, profile: { id: u.id, username: u.username, displayName: u.global_name || u.username, joinedAt: new Date().toISOString() } });
+      const prof = { id: u.id, username: u.username, displayName: u.global_name || u.username, avatar: u.avatar ? 'https://cdn.discordapp.com/avatars/' + u.id + '/' + u.avatar + '.png' : '', favorites: [], joinedAt: new Date().toISOString() };
+      return json(res, 200, { ok: true, sessionToken: 'tok_' + u.id, user: prof, profile: prof });
     });
   }
   if (u.pathname === '/data/lupirio_index.json') return json(res, 200, readDB());
