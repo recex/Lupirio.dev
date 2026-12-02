@@ -386,6 +386,19 @@
       document.getElementById('acc-name').textContent = d.user.displayName || d.user.username;
       document.getElementById('acc-handle').textContent = '@' + d.user.username + ' // ID: ' + d.user.id;
       if (d.user.avatar) document.getElementById('acc-avatar').src = d.user.avatar;
+      const cv = document.getElementById('badge-canvas');
+      if (cv && cv.getContext) {
+        const ctx = cv.getContext('2d');
+        ctx.fillStyle = '#050505'; ctx.fillRect(0, 0, cv.width, cv.height);
+        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 4; ctx.strokeRect(10, 10, cv.width - 20, cv.height - 20);
+        ctx.fillStyle = '#ffffff'; ctx.font = 'bold 22px monospace';
+        ctx.fillText('LUPIRIO.DEV // CREDENCIAL SHINOBI', 30, 50);
+        ctx.font = 'bold 32px sans-serif';
+        ctx.fillText(d.user.displayName || d.user.username, 30, 115);
+        ctx.font = '18px monospace';
+        ctx.fillText('@' + d.user.username + ' | ID: ' + d.user.id, 30, 155);
+        ctx.fillText('STATUS: VERIFICADO VIA DISCORD 2FA [侍]', 30, 200);
+      }
     };
   });
 })();

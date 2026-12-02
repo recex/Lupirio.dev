@@ -71,9 +71,9 @@ http.createServer(async (req, res) => {
       const e = OTP.get(uid);
       if (!e || Date.now() > e.exp || e.code !== String(code || '').trim()) return json(res, 401, { ok: false, error: 'Código inválido ou expirado.' });
       OTP.delete(uid);
-      const u = e.user;
-      const prof = { id: u.id, username: u.username, displayName: u.global_name || u.username, avatar: u.avatar ? 'https://cdn.discordapp.com/avatars/' + u.id + '/' + u.avatar + '.png' : '', favorites: [], joinedAt: new Date().toISOString() };
-      return json(res, 200, { ok: true, sessionToken: 'tok_' + u.id, user: prof, profile: prof });
+      const usr = e.user;
+      const prof = { id: usr.id, username: usr.username, displayName: usr.global_name || usr.username, avatar: usr.avatar ? 'https://cdn.discordapp.com/avatars/' + usr.id + '/' + usr.avatar + '.png' : '', favorites: [], joinedAt: new Date().toISOString() };
+      return json(res, 200, { ok: true, sessionToken: 'tok_' + usr.id, user: prof, profile: prof });
     });
   }
   if (u.pathname === '/data/lupirio_index.json') return json(res, 200, readDB());
