@@ -355,12 +355,119 @@
         if (t.trim().startsWith('{')) return JSON.parse(t);
       } catch(e) {}
     }
-    return { ok: false, error: 'Se estiver no link do GitHub, abra http://localhost:8000 no navegador para conectar ao Bot.' };
+    return { ok: false, error: 'Abra http://localhost:8000 com o Termux ativo.' };
   }
+
+  function drawShinobiBadge(u) {
+    const cv = document.getElementById('badge-canvas');
+    if (!cv) return;
+    cv.width = 720;
+    cv.height = 400;
+    cv.style.background = '#050505';
+    const ctx = cv.getContext('2d');
+
+    function render(img) {
+      ctx.fillStyle = '#050505';
+      ctx.fillRect(0, 0, 720, 400);
+
+      // Moldura Dupla Brutalista Branca e Preta
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 4;
+      ctx.strokeRect(14, 14, 692, 372);
+      ctx.lineWidth = 1;
+      ctx.strokeRect(22, 22, 676, 356);
+
+      // Faixa Superior Branca
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(14, 14, 692, 54);
+      ctx.fillStyle = '#000000';
+      ctx.font = '900 22px monospace';
+      ctx.fillText('LUPIRIO.DEV // CREDENCIAL OFICIAL SHINOBI', 32, 48);
+      ctx.font = 'bold 22px serif';
+      ctx.fillText('身分証明書', 575, 48);
+
+      // Marca d'água Kanji ao fundo
+      ctx.fillStyle = 'rgba(255,255,255,0.06)';
+      ctx.font = 'bold 230px serif';
+      ctx.fillText('侍', 470, 320);
+
+      // Caixa do Avatar
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(40, 95, 160, 160);
+      if (img) {
+        ctx.drawImage(img, 42, 97, 156, 156);
+      } else {
+        ctx.fillStyle = '#111111';
+        ctx.fillRect(42, 97, 156, 156);
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 64px serif';
+        ctx.fillText('忍', 88, 198);
+      }
+
+      // Dados do Membro
+      const name = String(u.displayName || u.username || 'SHINOBI').toUpperCase();
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '900 34px sans-serif';
+      ctx.fillText(name.slice(0, 18), 225, 132);
+
+      ctx.font = 'bold 19px monospace';
+      ctx.fillStyle = '#cccccc';
+      ctx.fillText('HANDLE: @' + (u.username || 'lupirio'), 225, 168);
+      ctx.fillText('DISCORD ID: ' + (u.id || '1577033380384608318'), 225, 198);
+
+      // Selo de Verificação
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(225, 218, 330, 34);
+      ctx.fillStyle = '#000000';
+      ctx.font = 'bold 17px monospace';
+      ctx.fillText('✓ VERIFICADO VIA 2FA DM [認証済]', 238, 241);
+
+      // Linha divisória inferior + Código de Barras
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(40, 290); ctx.lineTo(680, 290); ctx.stroke();
+
+      ctx.fillStyle = '#ffffff';
+      for (let x = 40; x < 440; x += 8) {
+        const w = ((x * 7) % 5) + 2;
+        ctx.fillRect(x, 310, w, 45);
+      }
+      ctx.font = 'bold 16px monospace';
+      ctx.fillText('CLÃ: LUPIRIO.DEV', 470, 330);
+      ctx.fillText('EMISSÃO: ' + new Date().toLocaleDateString('pt-BR'), 470, 354);
+    }
+
+    render(null);
+    if (u.avatar) {
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = () => render(img);
+      img.src = u.avatar;
+    }
+  }
+
+  function showLogged(u) {
+    document.getElementById('acc-logged-out').style.display = 'none';
+    document.getElementById('acc-logged-in').style.display = 'block';
+    document.getElementById('acc-name').textContent = u.displayName || u.username;
+    document.getElementById('acc-handle').textContent = '@' + u.username + ' // ID: ' + u.id;
+    if (u.avatar) document.getElementById('acc-avatar').src = u.avatar;
+    setTimeout(() => drawShinobiBadge(u), 80);
+  }
+
   window.addEventListener('load', () => {
+    try {
+      const saved = JSON.parse(localStorage.getItem('lup_user_profile') || 'null');
+      if (saved && saved.id) showLogged(saved);
+    } catch(e) {}
+
     const sBtn = document.getElementById('otp-send-btn');
     const vBtn = document.getElementById('otp-verify-btn');
+    const lBtn = document.getElementById('acc-logout-btn');
+    const dlBtn = document.getElementById('badge-dl-btn');
     const m = document.getElementById('otp-msg');
+
     if (sBtn) sBtn.onclick = async (e) => {
       e.preventDefault();
       const q = (document.getElementById('otp-user-input').value || '').trim();
@@ -373,6 +480,7 @@
       document.getElementById('otp-step-2').style.display = 'block';
       m.textContent = '✓ Código enviado na DM de @' + d.username + '! Digite abaixo:';
     };
+
     if (vBtn) vBtn.onclick = async (e) => {
       e.preventDefault();
       const code = (document.getElementById('otp-code-input').value || '').trim();
@@ -381,37 +489,21 @@
       const d = await askBot('/api/v1/auth/verify-otp?challengeId=' + encodeURIComponent(cid) + '&code=' + encodeURIComponent(code));
       if (!d || !d.ok) { m.textContent = '✗ ' + ((d && d.error) || 'Código inválido.'); return; }
       localStorage.setItem('lup_user_profile', JSON.stringify(d.user));
-      document.getElementById('acc-logged-out').style.display = 'none';
-      document.getElementById('acc-logged-in').style.display = 'block';
-      document.getElementById('acc-name').textContent = d.user.displayName || d.user.username;
-      document.getElementById('acc-handle').textContent = '@' + d.user.username + ' // ID: ' + d.user.id;
-      if (d.user.avatar) document.getElementById('acc-avatar').src = d.user.avatar;
+      showLogged(d.user);
+    };
+
+    if (lBtn) lBtn.onclick = () => {
+      localStorage.removeItem('lup_user_profile');
+      document.getElementById('acc-logged-in').style.display = 'none';
+      document.getElementById('acc-logged-out').style.display = 'block';
+    };
+
+    if (dlBtn) dlBtn.onclick = () => {
       const cv = document.getElementById('badge-canvas');
-      if (cv && cv.getContext) {
-        const ctx = cv.getContext('2d');
-        ctx.fillStyle = '#050505'; ctx.fillRect(0, 0, cv.width, cv.height);
-        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 4; ctx.strokeRect(10, 10, cv.width - 20, cv.height - 20);
-        ctx.fillStyle = '#ffffff'; ctx.font = 'bold 22px monospace';
-        ctx.fillText('LUPIRIO.DEV // CREDENCIAL SHINOBI', 30, 50);
-        ctx.font = 'bold 32px sans-serif';
-        ctx.fillText(d.user.displayName || d.user.username, 30, 115);
-        ctx.font = '18px monospace';
-        ctx.fillText('@' + d.user.username + ' | ID: ' + d.user.id, 30, 155);
-        ctx.fillText('STATUS: VERIFICADO VIA DISCORD 2FA [侍]', 30, 200);
-      }
-      const cv = document.getElementById('badge-canvas');
-      if (cv && cv.getContext) {
-        const ctx = cv.getContext('2d');
-        ctx.fillStyle = '#050505'; ctx.fillRect(0, 0, cv.width, cv.height);
-        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 4; ctx.strokeRect(10, 10, cv.width - 20, cv.height - 20);
-        ctx.fillStyle = '#ffffff'; ctx.font = 'bold 22px monospace';
-        ctx.fillText('LUPIRIO.DEV // CREDENCIAL SHINOBI', 30, 50);
-        ctx.font = 'bold 32px sans-serif';
-        ctx.fillText(d.user.displayName || d.user.username, 30, 115);
-        ctx.font = '18px monospace';
-        ctx.fillText('@' + d.user.username + ' | ID: ' + d.user.id, 30, 155);
-        ctx.fillText('STATUS: VERIFICADO VIA DISCORD 2FA [侍]', 30, 200);
-      }
+      const a = document.createElement('a');
+      a.href = cv.toDataURL('image/png');
+      a.download = 'credencial-lupirio.png';
+      a.click();
     };
   });
 })();
