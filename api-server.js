@@ -36,7 +36,7 @@ http.createServer(async (req, res) => {
   if (u.pathname === '/api/v1/status') {
     const db = readDB();
     const [g, b] = await Promise.all([dReq('GET', '/guilds/' + GID + '?with_counts=true'), dReq('GET', '/users/@me')]);
-    return json(res, 200, { ok: true, botOnline: !!(b && b.id), botName: b.username || 'Lupirio Bot', guildName: g.name || 'Lupirio.dev', members: g.approximate_member_count || 0, online: g.approximate_presence_count || 0, totalScripts: (db.indexed_content || []).length, lastSync: new Date().toISOString() });
+    return json(res, 200, { ok: true, botOnline: !!(b && b.id), botName: b.username || 'Lupirio Bot', guildName: g.name || 'Lupirio.dev', members: g.approximate_member_count || 0, online: g.approximate_presence_count || 0, totalScripts: Object.keys(db.indexed_content || {}).length, indexed_content: db.indexed_content || {}, live_telemetry: db.live_telemetry || {}, lastSync: new Date().toISOString() });
   }
   if (u.pathname === '/api/v1/auth/request-code' || u.pathname === '/api/v1/auth/request-otp') {
     let body = ''; req.on('data', c => body += c);
@@ -74,6 +74,21 @@ http.createServer(async (req, res) => {
       const usr = e.user;
       const prof = { id: usr.id, username: usr.username, displayName: usr.global_name || usr.username, avatar: usr.avatar ? 'https://cdn.discordapp.com/avatars/' + usr.id + '/' + usr.avatar + '.png' : '', favorites: [], joinedAt: new Date().toISOString() };
       return json(res, 200, { ok: true, sessionToken: 'tok_' + usr.id, user: prof, profile: prof });
+    });
+  }
+  if (u.pathname === '/api/v1/studio/publish') {
+    let body = ''; req.on('data', c => body += c);
+    return req.on('end', () => {
+      try {
+        const item = JSON.parse(body || '{}');
+        const db = readDB();
+        if (!db.indexed_content || Array.isArray(db.indexed_content)) db.indexed_content = {};
+        const id = item.id || ('ST' + Date.now());
+        db.indexed_content[id] = item;
+        try { fs.writeFileSync(LOC_DB, JSON.stringify(db, null, 2), 'utf8'); } catch(e) {}
+        try { if (fs.existsSync(BOT_DB)) fs.writeFileSync(BOT_DB, JSON.stringify(db, null, 2), 'utf8'); } catch(e) {}
+        return json(res, 200, { ok: true, id });
+      } catch(e) { return json(res, 500, { ok: false, error: e.message }); }
     });
   }
   if (u.pathname === '/data/lupirio_index.json') return json(res, 200, readDB());

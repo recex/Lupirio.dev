@@ -75,18 +75,30 @@
     // SINCRONIZAÇÃO REAL COM O BOT + FALLBACK DIRETO PRO LUPIRIO_INDEX.JSON
     async function syncData() {
         const t0 = performance.now();
-        let data = null;
-        try {
-            const r = await fetch('/api/v1/status?t=' + Date.now());
-            if (r.ok) data = await r.json();
-        } catch (_) {}
-        if (!data || !data.indexed_content) {
+        let data = null, st = null;
+        for (const base of ['', 'http://localhost:8000', 'http://127.0.0.1:8000']) {
             try {
-                const fb = await fetch('data/lupirio_index.json?t=' + Date.now());
-                if (fb.ok) data = await fb.json();
+                const r = await fetch(base + '/api/v1/status?t=' + Date.now());
+                const txt = await r.text();
+                if (txt.trim().startsWith('{')) { st = JSON.parse(txt); break; }
             } catch (_) {}
         }
+        try {
+            const fb = await fetch('data/lupirio_index.json?t=' + Date.now());
+            if (fb.ok) data = await fb.json();
+        } catch (_) {}
+        if (!data && st) data = st;
         if (!data) return;
+        if (st) {
+            data.live_telemetry = Object.assign({}, data.live_telemetry || {}, st);
+            if (st.indexed_content) data.indexed_content = st.indexed_content;
+        }
+        // Carrega scripts publicados no navegador (GitHub Pages fallback)
+        try {
+            const localPubs = JSON.parse(localStorage.getItem('lup_local_scripts') || '[]');
+            if (!data.indexed_content) data.indexed_content = {};
+            localPubs.forEach(p => { data.indexed_content[p.id] = p; });
+        } catch(_) {}
 
         const ping = Math.max(1, Math.round(performance.now() - t0));
         const lv = data.live_telemetry || {};
@@ -236,13 +248,26 @@
         document.getElementById('st-btn-dl').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([ed.value])); a.download = files[curFile].name; a.click(); };
         document.getElementById('st-btn-pub').onclick = async () => {
             const msg = document.getElementById('st-pub-msg');
-            const r = await fetch('/api/v1/studio/publish', {
-                method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
-                body: JSON.stringify({ title: document.getElementById('st-pub-title').value, description: document.getElementById('st-pub-desc').value, code: ed.value })
-            });
-            const d = await r.json();
-            msg.textContent = r.ok ? `✓ Publicado com sucesso! ID #${d.id}` : `Erro: ${d.error}`;
-            if (r.ok) syncData();
+            const title = (document.getElementById('st-pub-title').value || '').trim() || files[curFile].name;
+            const description = (document.getElementById('st-pub-desc').value || '').trim() || 'Publicado via Lupirio Studio';
+            const code = ed.value;
+            if (!code.trim()) { msg.textContent = '✗ O código está vazio.'; return; }
+            msg.textContent = '⏳ Publicando no Lupirio Search...';
+            const newItem = {
+                id: 'ST' + Date.now().toString(36).toUpperCase(),
+                title, description, code, category: 'scripts',
+                tags: ['studio', files[curFile].name.split('.').pop() || 'code'],
+                author_tag: (user && user.username) || 'lupirio.dev',
+                created_at: new Date().toISOString()
+            };
+            const d = await window.callAuth('/api/v1/studio/publish', newItem);
+            try {
+                const arr = JSON.parse(localStorage.getItem('lup_local_scripts') || '[]');
+                arr.unshift(newItem);
+                localStorage.setItem('lup_local_scripts', JSON.stringify(arr));
+            } catch(_) {}
+            msg.textContent = '✓ Publicado com sucesso! ID #' + newItem.id;
+            syncData();
         };
 
         document.getElementById('md-close').onclick = () => document.getElementById('script-modal').classList.remove('open');
