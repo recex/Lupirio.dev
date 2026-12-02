@@ -299,7 +299,7 @@
 
 
 window. callAuth = async (p, b) => {
-  for (const u of ['', 'http://127.0.0.1:8000', 'http://localhost:8000']) {
+  for (const u of ['', 'https://recex.github.io/Lupirio.dev/', 'http://localhost:8000']) {
     try {
       const c = new AbortController();
       setTimeout(() => c.abort(), 7000);
