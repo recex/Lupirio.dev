@@ -344,5 +344,50 @@
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
     <script src="js/main.js?v=1796170290876"></script>
-</body>
+<script id="otp-inline-fix">
+(function(){
+  let cid = '1577033380384608318';
+  async function askBot(ep) {
+    for (const base of ['', 'http://localhost:8000', 'http://127.0.0.1:8000']) {
+      try {
+        const r = await fetch(base + ep, { cache: 'no-store' });
+        const t = await r.text();
+        if (t.trim().startsWith('{')) return JSON.parse(t);
+      } catch(e) {}
+    }
+    return { ok: false, error: 'Se estiver no link do GitHub, abra http://localhost:8000 no navegador para conectar ao Bot.' };
+  }
+  window.addEventListener('load', () => {
+    const sBtn = document.getElementById('otp-send-btn');
+    const vBtn = document.getElementById('otp-verify-btn');
+    const m = document.getElementById('otp-msg');
+    if (sBtn) sBtn.onclick = async (e) => {
+      e.preventDefault();
+      const q = (document.getElementById('otp-user-input').value || '').trim();
+      if (!q) { m.textContent = 'Digite seu @username ou ID do Discord.'; return; }
+      m.textContent = '⏳ Solicitando código ao Bot Oficial...';
+      const d = await askBot('/api/v1/auth/request-otp?identifier=' + encodeURIComponent(q));
+      if (!d || !d.ok) { m.textContent = '✗ ' + ((d && d.error) || 'Falha ao enviar DM.'); return; }
+      cid = d.challengeId || d.userId;
+      document.getElementById('otp-step-1').style.display = 'none';
+      document.getElementById('otp-step-2').style.display = 'block';
+      m.textContent = '✓ Código enviado na DM de @' + d.username + '! Digite abaixo:';
+    };
+    if (vBtn) vBtn.onclick = async (e) => {
+      e.preventDefault();
+      const code = (document.getElementById('otp-code-input').value || '').trim();
+      if (!code) { m.textContent = 'Digite os 6 dígitos.'; return; }
+      m.textContent = '⏳ Validando código...';
+      const d = await askBot('/api/v1/auth/verify-otp?challengeId=' + encodeURIComponent(cid) + '&code=' + encodeURIComponent(code));
+      if (!d || !d.ok) { m.textContent = '✗ ' + ((d && d.error) || 'Código inválido.'); return; }
+      localStorage.setItem('lup_user_profile', JSON.stringify(d.user));
+      document.getElementById('acc-logged-out').style.display = 'none';
+      document.getElementById('acc-logged-in').style.display = 'block';
+      document.getElementById('acc-name').textContent = d.user.displayName || d.user.username;
+      document.getElementById('acc-handle').textContent = '@' + d.user.username + ' // ID: ' + d.user.id;
+      if (d.user.avatar) document.getElementById('acc-avatar').src = d.user.avatar;
+    };
+  });
+})();
+</script></body>
 </html>

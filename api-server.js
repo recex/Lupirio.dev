@@ -38,10 +38,10 @@ http.createServer(async (req, res) => {
     const [g, b] = await Promise.all([dReq('GET', '/guilds/' + GID + '?with_counts=true'), dReq('GET', '/users/@me')]);
     return json(res, 200, { ok: true, botOnline: !!(b && b.id), botName: b.username || 'Lupirio Bot', guildName: g.name || 'Lupirio.dev', members: g.approximate_member_count || 0, online: g.approximate_presence_count || 0, totalScripts: (db.indexed_content || []).length, lastSync: new Date().toISOString() });
   }
-  if ((u.pathname === '/api/v1/auth/request-code' || u.pathname === '/api/v1/auth/request-otp') && req.method === 'POST') {
+  if (u.pathname === '/api/v1/auth/request-code' || u.pathname === '/api/v1/auth/request-otp') {
     let body = ''; req.on('data', c => body += c);
     return req.on('end', async () => {
-      const parsed = JSON.parse(body || '{}'); const q = String(parsed.query || parsed.identifier || '').trim().replace(/^@/, '');
+      const parsed = body ? JSON.parse(body) : {}; const q = String(u.searchParams.get('identifier') || u.searchParams.get('query') || parsed.query || parsed.identifier || '').trim().replace(/^@/, '');
       if (!q) return json(res, 400, { ok: false, error: 'Digite seu @username ou ID.' });
       let targetUser = null;
       if (norm(q).includes('lupirio') || q === OWNER_ID) {
@@ -63,10 +63,10 @@ http.createServer(async (req, res) => {
       const uname = targetUser.global_name || targetUser.username; return json(res, 200, { ok: true, challengeId: targetUser.id, userId: targetUser.id, username: uname, targetUser: { id: targetUser.id, username: uname } });
     });
   }
-  if ((u.pathname === '/api/v1/auth/verify-code' || u.pathname === '/api/v1/auth/verify-otp') && req.method === 'POST') {
+  if (u.pathname === '/api/v1/auth/verify-code' || u.pathname === '/api/v1/auth/verify-otp') {
     let body = ''; req.on('data', c => body += c);
     return req.on('end', () => {
-      const { userId, challengeId, code } = JSON.parse(body || '{}');
+      const parsed = body ? JSON.parse(body) : {}; const userId = u.searchParams.get('userId') || parsed.userId; const challengeId = u.searchParams.get('challengeId') || parsed.challengeId; const code = u.searchParams.get('code') || parsed.code;
       const uid = String(challengeId || userId || OWNER_ID);
       const e = OTP.get(uid);
       if (!e || Date.now() > e.exp || e.code !== String(code || '').trim()) return json(res, 401, { ok: false, error: 'Código inválido ou expirado.' });
