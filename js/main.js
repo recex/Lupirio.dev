@@ -288,3 +288,51 @@
         });
     });
 })();
+
+
+window. callAuth = async (p, b) => {
+  for (const u of ['', 'http://127.0.0.1:8000', 'http://localhost:8000']) {
+    try {
+      const c = new AbortController();
+      setTimeout(() => c.abort(), 7000);
+      const r = await fetch(u + p, { method: 'POST', body: JSON.stringify(b), signal: c.signal });
+      const t = await r.text();
+      if (t.trim().startsWith('{')) return JSON.parse(t);
+    } catch(e) {}
+  }
+  return { ok: false, error: 'Abra http://localhost:8000 com o Termux ativo para receber a DM do Bot.' };
+};
+window.reqOtp = async () => {
+  const inp = document.getElementById('auth-query') || document.querySelector('#tab-conta input');
+  const msg = document.getElementById('auth-msg');
+  const q = inp ? inp.value.trim() : '';
+  if (!q) { if (msg) msg.textContent = 'Digite seu @username ou ID do Discord.'; return; }
+  if (msg) msg.textContent = 'Enviando código na sua DM do Discord...';
+  const d = await window.callAuth('/api/v1/auth/request-code', { query: q });
+  if (d && d.ok) {
+    window.PENDING_UID = d.userId;
+    if (typeof STATE !== 'undefined') STATE.pendingUserId = d.userId;
+    const box = document.getElementById('otp-box');
+    if (box) box.style.display = 'block';
+    if (msg) msg.textContent = '✓ Código enviado na DM de @' + d.username + '!';
+  } else {
+    if (msg) msg.textContent = '✗ ' + ((d && d.error) || 'Erro ao enviar DM.');
+  }
+};
+window.verifyOtp = async () => {
+  const inp = document.getElementById('auth-otp');
+  const msg = document.getElementById('auth-msg');
+  const code = inp ? inp.value.trim() : '';
+  if (!code) { if (msg) msg.textContent = 'Digite o código de 6 dígitos.'; return; }
+  if (msg) msg.textContent = 'Verificando código...';
+  const uid = window.PENDING_UID || (typeof STATE !== 'undefined' && STATE.pendingUserId);
+  const d = await window.callAuth('/api/v1/auth/verify-code', { userId: uid, code });
+  if (d && d.ok) {
+    if (typeof STATE !== 'undefined') STATE.user = d.profile;
+    localStorage.setItem('lupirio_user', JSON.stringify(d.profile));
+    if (typeof renderProfile === 'function') renderProfile();
+    if (msg) msg.textContent = '✓ Conta conectada: @' + d.profile.username;
+  } else {
+    if (msg) msg.textContent = '✗ ' + ((d && d.error) || 'Código inválido.');
+  }
+};
